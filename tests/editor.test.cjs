@@ -1,0 +1,16 @@
+const a=require('node:assert/strict');
+const {rotate,handlePoints,hitHandle,resizeBox,initialImageBox,normalizedBox,pointerToDesign}=require('../dist/editor-geometry.js');
+const close=(a1,b)=>a.ok(Math.abs(a1-b)<1e-7,a1+' != '+b);
+let b=[20,30,100,50],se=handlePoints(b).find(x=>x.name==='se');
+a.deepEqual(resizeBox(b,0,se,50,25,true),[20,30,150,75]);
+a.deepEqual(resizeBox(b,0,se,50,10,false),[20,30,150,60]);
+const nw=handlePoints(b).find(x=>x.name==='nw');
+a.deepEqual(resizeBox(b,0,nw,-20,-10,true),[0,20,120,60]);
+const east=handlePoints(b).find(x=>x.name==='e');
+a.deepEqual(resizeBox(b,0,east,50,0,true),[20,17.5,150,75]);
+const rotated=handlePoints(b,45),s=rotated.find(x=>x.name==='se'),anchor=rotated.find(x=>x.name==='nw');let delta=rotate(40,20,45),newB=resizeBox(b,45,s,...delta,true),newAnchor=handlePoints(newB,45).find(x=>x.name==='nw');close(anchor.x,newAnchor.x);close(anchor.y,newAnchor.y);close(newB[2]/newB[3],2);
+a.equal(hitHandle(b,45,s.x+1,s.y+1,5).name,'se');
+a.ok(resizeBox(b,0,nw,300,300,true)[2]>0);
+let r=[20,30,160,210];let image=initialImageBox(r,1920,1080);close(image[2]/image[3],1920/1080);close(normalizedBox(image,r).x,(1-.78)/2);
+a.deepEqual(pointerToDesign(150,200,{left:50,top:100,width:200,height:400},[20,30,100,200]),[70,80]);
+console.log('Editor interaction tests passed.');

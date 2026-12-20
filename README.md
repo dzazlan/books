@@ -20,3 +20,10 @@ Print PDFs using Actual Size / 100% scaling. Verify physical measurements with a
 - Ten school subject presets; select one to insert/update the subject text while retaining the design. Embedded Noto Sans Thaana and Noto Sans Arabic fonts are OFL-licensed.
 - Campap F5 (160 × 210 mm) and 150 × 210 / 165 × 210 notebook presets. Measure actual monitor-book dimensions and spine.
 - Right-bound cover support for RTL books, manual portrait/landscape paper override, and expanded exact print settings and paper clearance guidance.
+
+## Version 1.2.0
+- Drag eight direct resize handles for layers, including images with optional aspect-ratio lock. Exact width and height in millimetres.
+- Images initially fit their native aspect ratio; rotated layer resizing anchors the opposite side.
+- Front, back, spine and full-wrap editing views; exports still use complete book geometry.
+- Mobile canvas-first layout with collapsible tool drawers, selection toolbar, undo/redo, and quick image upload; desktop focus mode.
+- Tests cover rotated resizing, aspect ratio, hit targets, and pointer-to-design coordinate transforms.
