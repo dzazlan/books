@@ -31,9 +31,12 @@ assert.deepEqual(selectedSubjects(['English',' english ','','Science','ދިވެ�
 assert.equal(isLocked(master.layers[0]),true);assert.equal(editable(master.layers[0]),false);assert.equal(editable(master.layers[3]),true);assert.equal(editable(null),false);
 const slices=backgroundSlices(geometry(master)),g=geometry(master);
 assert.equal(slices.reduce((sum,s)=>sum+s.width,0),g.totalW);
-assert.equal(slices[0].x-slices[0].offset,slices[2].x);
-assert.equal(slices[2].x-slices[2].offset,slices[0].x);
-assert.equal(slices[1].offset,0);
+assert.equal(slices.length,5);
+assert.equal(slices[0].x-slices[0].offset,slices[4].x);
+assert.equal(slices[1].x-slices[1].offset,slices[3].x);
+assert.equal(slices[3].x-slices[3].offset,slices[1].x);
+assert.equal(slices[4].x-slices[4].offset,slices[0].x);
+assert.equal(slices[2].offset,0);
 const tag={...master,mode:'tag',w:70,h:30,tagCount:62,layers:[{type:'text',role:'subject',region:'tag',text:'English'}]};
 const rtlTag=subjectVariant(tag,'އިސްލާމް');assert.equal(rtlTag.binding,'left');assert.equal(rtlTag.layers[0].font,'Faruma');
 assert.equal(pageCount(tag,{fit:true,count:16},10),40);
