@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');const {geometry,paperPlan}=require('../dist/geometry.js');
+const s={mode:'cover',w:148,h:210,spine:5,fold:20,bleed:3,margin:5,paper:'Auto',gap:4};
+let g=geometry(s);assert.equal(g.cutW,341);assert.equal(g.cutH,250);assert.equal(g.totalW,347);assert.equal(g.totalH,256);assert.deepEqual(g.regions.front,[176,23,148,210]);assert.equal(paperPlan(s).name,'A3');assert.equal(paperPlan({...s,paper:'A4'}).fit,false);
+let label={...s,mode:'tag',w:70,h:30,bleed:1,paper:'A4'};let plan=paperPlan(label);assert.ok(plan.count>=12);assert.equal(geometry(label).totalW,72);assert.equal(geometry(label).totalH,32);assert.ok(plan.cols*72+(plan.cols-1)*4<=plan.pw-10);assert.ok(plan.rows*32+(plan.rows-1)*4<=plan.ph-10);
+for(const [w,h] of [[105,148],[148,210],[176,250],[210,297]]){let v={...s,w,h},a=geometry(v),p=paperPlan(v);assert.ok(p.fit);assert.ok(a.totalW<=p.pw-10&&a.totalH<=p.ph-10)}console.log('Geometry tests passed.');
+const f5=geometry({...s,w:160,h:210});assert.equal(f5.cutW,365);assert.equal(f5.totalW,371);assert.equal(paperPlan({...s,w:160,h:210}).name,'A3');
+const right=geometry({...s,binding:'right'});assert.deepEqual(right.regions.front,g.regions.back);assert.deepEqual(right.regions.back,g.regions.front);
+assert.equal(paperPlan(s).orientation,'Landscape');
+assert.equal(paperPlan({...s,paper:'A3',orientation:'portrait'}).fit,false);
+assert.equal(paperPlan({...s,paper:'A3',orientation:'landscape'}).fit,true);
+assert.equal(paperPlan({...s,orientation:'portrait'}).orientation,'Portrait');

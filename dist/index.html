@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f9fb"><title>CoverCraft — Print design studio</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"></head>
+<body>
+<header class="top"><div class="brand"><div class="logo"><i></i><i></i></div><div>CoverCraft<span>Print design studio</span></div></div><div class="project"><input id="projectName" aria-label="Project name" value="My school book"><small id="saveStatus">Saved on this device</small></div><div class="top-actions"><button id="undo" title="Undo" aria-label="Undo">↶</button><button id="redo" title="Redo" aria-label="Redo">↷</button><button id="projectMenu" class="secondary">Projects</button><button id="export" class="primary">Export</button></div></header>
+<main class="app">
+<aside class="left">
+<div class="panel-heading"><h2>Design</h2><button id="newProject" class="mini" title="New project">＋</button></div>
+<div class="mode"><button data-mode="cover" class="active">Book cover</button><button data-mode="tag">Name tags</button></div>
+<nav class="tools"><button data-tab="setup" class="active"><span>▣</span> Size & paper</button><button data-tab="templates"><span>◫</span> Templates</button><button data-tab="elements"><span>＋</span> Add elements</button><button data-tab="layers"><span>▤</span> Layers</button></nav>
+<div id="leftContent" class="panel-content"></div>
+<div class="footnote"><div class="dot"></div> CoverCraft v1.1 · Local workspace</div>
+</aside>
+<section class="work"><div class="workbar"><div><div class="eyebrow">WORKSPACE</div><h1 id="workTitle">Book cover</h1></div><div class="viewtabs"><button data-view="design" class="active">Design</button><button data-view="three">3D book</button><button data-view="guide">Cut & fold</button></div></div>
+<div class="workspace" id="workspace"><div id="canvasArea" class="canvas-area"><div class="canvas-meta"><span id="surfaceLabel">FULL WRAP</span><span id="artSize"></span></div><canvas id="art" aria-label="Editable print design canvas" tabindex="0"></canvas><div class="under-canvas" id="underCanvas"></div></div><div id="threeArea" hidden><div class="scene"><div class="book" id="book"><canvas class="face front" id="front"></canvas><canvas class="face back" id="back"></canvas><canvas class="face spine" id="spine"></canvas><div class="face pages"></div><div class="face topedge"></div><div class="face bottomedge"></div></div></div><div class="rotation"><button id="frontView">Front</button><button id="backView">Back</button><label>Rotate <input id="rotateView" type="range" min="-180" max="180" value="-30"></label></div><p>Drag the book or rotate to inspect every side.</p></div></div>
+<div class="workfooter"><div><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomLabel">Fit</button><button id="zoomIn" aria-label="Zoom in">＋</button></div><label class="toggle"><input id="showGuides" type="checkbox" checked> Guides</label><div id="dimensions" class="muted"></div></div></section>
+<aside class="right"><div class="panel-heading"><h2 id="inspectorTitle">Print details</h2><button id="clearSelection" class="mini" hidden title="Deselect">×</button></div><div id="inspector" class="panel-content"></div><div id="printSummary" class="print-summary"></div></aside>
+</main>
+<div id="toast" role="status"></div><dialog id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button id="closeModal" class="mini" aria-label="Close">×</button></div><div id="modalBody"></div></dialog>
+<input id="imageFile" type="file" accept="image/*" hidden><input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" hidden><input id="projectFile" type="file" accept=".json,.covercraft" hidden>
+<script src="geometry.js"></script><script src="app.js"></script>
+</body></html>
