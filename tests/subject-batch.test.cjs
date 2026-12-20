@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {SUBJECTS,subjectFields,subjectVariant,applySubject,subjectStyle,isLocked,editable,selectedSubjects,pageCount,backgroundSlices}=require('../dist/subject-batch.js');
+const {SUBJECTS,subjectFields,subjectVariant,applySubject,subjectStyle,isLocked,editable,selectedSubjects,pageCount,layerRenderPlan,backgroundPlan}=require('../dist/subject-batch.js');
 const {geometry,paperPlan}=require('../dist/geometry.js');
 const master={mode:'cover',binding:'left',paper:'Auto',w:148,h:210,spine:5,fold:20,bleed:3,margin:5,subject:'English',background:'custom',bgImage:'example',layers:[
  {id:'subject',type:'text',region:'front',text:'ENGLISH',x:.1,y:.7,w:.8,h:.1,font:'Georgia',locked:true,align:'center',role:'subject',subjectCase:'upper'},
@@ -15,7 +15,7 @@ for(const [i,v] of variants.entries()){
  assert.equal(l.font,style.font);assert.equal(l.direction,style.direction);assert.equal(v.binding,style.binding);
  assert.equal(l.text,style.direction==='rtl'?title:title.toUpperCase());
  assert.equal(l.locked,true);assert.equal(l.x,.1);assert.equal(l.w,.8);assert.equal(l.align,'center');
- assert.deepEqual(v.layers.slice(1),master.layers.slice(1));assert.equal(v.bgBinding,'left');
+ assert.deepEqual(v.layers.slice(1).map(({artworkBinding,...l})=>l),master.layers.slice(1));assert.equal(v.bgBinding,'left');
  assert.equal(g.regions.front[0]<g.regions.back[0],style.binding==='right');
  assert.deepEqual(paperPlan(v),paperPlan(master));
 }
@@ -29,14 +29,10 @@ legacy.layers[0].subjectDisabled=true;
 assert.throws(()=>subjectVariant(legacy,'English'),/Link a subject/);
 assert.deepEqual(selectedSubjects(['English',' english ','','Science','ދިވެހި']),['English','Science','ދިވެހި']);
 assert.equal(isLocked(master.layers[0]),true);assert.equal(editable(master.layers[0]),false);assert.equal(editable(master.layers[3]),true);assert.equal(editable(null),false);
-const slices=backgroundSlices(geometry(master)),g=geometry(master);
-assert.equal(slices.reduce((sum,s)=>sum+s.width,0),g.totalW);
-assert.equal(slices.length,5);
-assert.equal(slices[0].x-slices[0].offset,slices[4].x);
-assert.equal(slices[1].x-slices[1].offset,slices[3].x);
-assert.equal(slices[3].x-slices[3].offset,slices[1].x);
-assert.equal(slices[4].x-slices[4].offset,slices[0].x);
-assert.equal(slices[2].offset,0);
+assert.equal(backgroundPlan(variants[0]).flip,false);
+assert.equal(backgroundPlan(variants[2]).flip,true);
+assert.equal(layerRenderPlan(variants[2],variants[2].layers[2]).flip,true);
+assert.equal(layerRenderPlan(variants[2],variants[2].layers[1]).flip,false);
 const tag={...master,mode:'tag',w:70,h:30,tagCount:62,layers:[{type:'text',role:'subject',region:'tag',text:'English'}]};
 const rtlTag=subjectVariant(tag,'އިސްލާމް');assert.equal(rtlTag.binding,'left');assert.equal(rtlTag.layers[0].font,'Faruma');
 assert.equal(pageCount(tag,{fit:true,count:16},10),40);

@@ -26,6 +26,8 @@ jobs:
           node tests/print-marks.test.cjs
           node tests/subject-batch.test.cjs
           node tests/rtl-artwork.test.cjs
+          node tests/text-fit.test.cjs
+          node --check dist/text-fit.js
           node --check dist/subject-batch.js
           node --check dist/print-marks.js
           node --check dist/artwork.js

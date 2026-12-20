@@ -52,3 +52,8 @@ Print PDFs using Actual Size / 100% scaling. Verify physical measurements with a
 - Panel, spine, and outer flap/bleed strips are mapped separately, so the front art aligns to the left front panel of a right-bound book. Full-wrap backgrounds use the same mapping.
 - Existing projects saved in the previously cropped RTL state are recovered when the original binding can be inferred. Swapped spread layers can be moved/resized in their original binding; other elements remain editable as usual.
 - Added a pixel-level regression for the oversized-front-image case and the full-wrap case.
+
+## v1.5.2 — RTL full artwork reflection and subject typography
+- Right-bound exports horizontally reflect the entire authored artwork, including imported backgrounds, images and shapes. A single reflection preserves the continuous image across panels, spine and outer flaps. Editable text moves with its panel and remains readable (text baked into an uploaded picture is part of that reflected image).
+- Mirrored artwork has working selection and resize handles mapped back to its authored coordinates.
+- Subject titles use measured glyph ink bounds, alphabetic baseline, proportional auto-fit and no clipping to protect Faruma's vowel marks. Tests cover shallow boxes, overhanging glyphs, full-width reflection and unchanged print geometry.
