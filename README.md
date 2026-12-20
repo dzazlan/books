@@ -34,3 +34,9 @@ Print PDFs using Actual Size / 100% scaling. Verify physical measurements with a
 - Upload a full-wrap background, configure zoom and horizontal/vertical position, or convert an existing image to the background. The background extends across the full print geometry including flaps and bleed.
 - Add torn paper anywhere, adjust its edge roughness and color, and control letter and line spacing. Letter spacing is intentionally disabled for connected Arabic and Thaana to preserve script shaping.
 - Existing projects, print sizes, cut/fold guides, and 3D views remain compatible.
+
+## v1.4.0 — clean print export
+
+- The print PDF defaults to short, subtle gray edge marks strictly outside the trim, preferably outside the bleed. No full cut lines or interior spine/fold lines are printed. Marks are omitted where clearance is too tight.
+- Choose **No marks** for pure artwork on the measured print sheet. PNG exports are always clean.
+- The Cut & fold view and a separately named reference PDF retain the full colored guide lines and labels. Use them for folding and trimming, not as the finished cover.

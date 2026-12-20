@@ -23,6 +23,8 @@ jobs:
           node tests/geometry.test.cjs
           node tests/editor.test.cjs
           node tests/artwork.test.cjs
+          node tests/print-marks.test.cjs
+          node --check dist/print-marks.js
           node --check dist/artwork.js
           node --check dist/app.js
       - uses: actions/configure-pages@v5

@@ -106,3 +106,10 @@ body{height:100dvh;overflow:hidden}
 .background-controls .block-button{white-space:normal}
 .profile-fields input{font-size:14px}
 @media(max-width:900px){.profile-fields input{font-size:16px}.template-grid{grid-template-columns:repeat(auto-fit,minmax(94px,1fr))}}
+.print-mark-options{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#f6f8f9}
+.print-mark-options h3{margin:0 0 8px;font-size:14px}
+.radio-option{display:flex;align-items:flex-start;gap:9px;padding:8px 0;font-size:13px;cursor:pointer}
+.radio-option+ .radio-option{border-top:1px solid var(--line)}
+.radio-option input{width:17px;height:17px;flex:none;margin:2px 0;accent-color:var(--accent)}
+.radio-option span{display:flex;flex-direction:column;gap:3px}
+.radio-option small{color:var(--muted);line-height:1.4}
