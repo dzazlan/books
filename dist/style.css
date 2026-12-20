@@ -98,3 +98,11 @@ body{height:100dvh;overflow:hidden}
 .scene{height:min(310px,52dvh)}
 }
 @media(max-width:390px){.brand{font-size:14px}.logo{width:26px;height:26px}.top{gap:4px;padding:0 5px}.top-actions button{padding:4px 5px}.top-actions #undo,.top-actions #redo{padding:3px 3px}.project{min-width:48px}.workbar h1{font-size:12px}.viewtabs button{padding:5px 6px}.panel-switch button{font-size:11px;padding:5px 6px}.selection-bar button{padding:4px 6px}}
+.template-art.watercolor{position:relative;overflow:hidden;background:
+ radial-gradient(ellipse at 80% 90%,#f5f5eacc 0 15%,transparent 42%),
+ radial-gradient(ellipse at 12% 70%,#fff9 0 10%,transparent 40%),
+ linear-gradient(145deg,#c5dce0 2%,#4c94ad 48%,#94cbd2 85%,#c4e1e2);color:#183b4e}
+.sample-paper{display:grid;place-items:center;position:absolute;top:26%;left:46%;width:57%;height:39%;background:#faf8ef;box-shadow:0 3px 4px #28566b49;clip-path:polygon(0 3%,11% 8%,19% 0,35% 8%,51% 0,68% 5%,82% 1%,100% 9%,100% 96%,89% 94%,77% 100%,58% 91%,47% 99%,32% 94%,20% 100%,0 93%);font-size:15px;letter-spacing:2px}
+.background-controls .block-button{white-space:normal}
+.profile-fields input{font-size:14px}
+@media(max-width:900px){.profile-fields input{font-size:16px}.template-grid{grid-template-columns:repeat(auto-fit,minmax(94px,1fr))}}

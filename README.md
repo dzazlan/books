@@ -27,3 +27,10 @@ Print PDFs using Actual Size / 100% scaling. Verify physical measurements with a
 - Front, back, spine and full-wrap editing views; exports still use complete book geometry.
 - Mobile canvas-first layout with collapsible tool drawers, selection toolbar, undo/redo, and quick image upload; desktop focus mode.
 - Tests cover rotated resizing, aspect ratio, hit targets, and pointer-to-design coordinate transforms.
+
+## v1.3.0 — watercolor cover studio
+
+- New Watercolor sky template with editable torn-paper shape, school/student/class/ID/subject text and continuous full-wrap watercolor art. All text is placeholder text, not actual student information.
+- Upload a full-wrap background, configure zoom and horizontal/vertical position, or convert an existing image to the background. The background extends across the full print geometry including flaps and bleed.
+- Add torn paper anywhere, adjust its edge roughness and color, and control letter and line spacing. Letter spacing is intentionally disabled for connected Arabic and Thaana to preserve script shaping.
+- Existing projects, print sizes, cut/fold guides, and 3D views remain compatible.
