@@ -24,6 +24,8 @@ jobs:
           node tests/editor.test.cjs
           node tests/artwork.test.cjs
           node tests/print-marks.test.cjs
+          node tests/subject-batch.test.cjs
+          node --check dist/subject-batch.js
           node --check dist/print-marks.js
           node --check dist/artwork.js
           node --check dist/app.js
