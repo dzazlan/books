@@ -57,3 +57,9 @@ Print PDFs using Actual Size / 100% scaling. Verify physical measurements with a
 - Right-bound exports horizontally reflect the entire authored artwork, including imported backgrounds, images and shapes. A single reflection preserves the continuous image across panels, spine and outer flaps. Editable text moves with its panel and remains readable (text baked into an uploaded picture is part of that reflected image).
 - Mirrored artwork has working selection and resize handles mapped back to its authored coordinates.
 - Subject titles use measured glyph ink bounds, alphabetic baseline, proportional auto-fit and no clipping to protect Faruma's vowel marks. Tests cover shallow boxes, overhanging glyphs, full-width reflection and unchanged print geometry.
+
+## v2.0.0 — canvas-first editor and visual school notebook picker
+- Responsive editor with a larger full-wrap canvas, on-demand properties/print details, compact setup groups, layer thumbnails, and a mobile editing panel that leaves the preview visible.
+- Browse the 16 school books from the [Chandelier Writing Books collection](https://chandelier.mv/collections/educational-books) by photo or search. Product photographs are displayed as remote reference images, never added to the cover or print.
+- A5/A4 hardcover titles prefill the nominal format; other titles require measured dimensions or an explicitly chosen standard format. Measure the closed book and spine before applying. The paper preview automatically includes bleed, folds and printer margins.
+- Preserves full-wrap, name tags, RTL subject reflow, font and image uploads, background removal, individual lock controls, batch exports, 3D and fold reference.

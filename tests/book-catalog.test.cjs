@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const {books,measurements}=require('../dist/book-catalog.js');
+const {geometry,paperPlan}=require('../dist/geometry.js');
+assert.equal(books.length,16);
+assert.equal(new Set(books.map(b=>b.id)).size,16);
+assert(books.every(b=>b.image.startsWith('https://chandelier.mv/cdn/shop/products/')&&b.url.startsWith('https://chandelier.mv/products/')));
+assert.deepEqual(books.filter(b=>b.format).map(b=>[b.format,b.w,b.h]),[['A5',148,210],['A4',210,297]]);
+assert(books.filter(b=>!b.format).every(b=>b.w===null&&b.h===null));
+assert.equal(measurements('',210,5),null);assert.equal(measurements(160,210,''),null);assert.equal(measurements(160,210,-1),null);
+assert.deepEqual(measurements('160','210','5'),{w:160,h:210,spine:5});
+const s={mode:'cover',...measurements(160,210,5),fold:20,bleed:3,margin:5,paper:'Auto',orientation:'auto',binding:'left'};
+const p=paperPlan(s,geometry(s));
+assert.equal(p.name,'A3');assert.equal(p.orientation,'Landscape');
+console.log('Book catalog and print-fit tests passed');
