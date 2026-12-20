@@ -1,0 +1,22 @@
+# CoverCraft
+A local-first browser design studio for physical school book covers and name tags.
+## Launch
+Open `dist/index.html` or serve `dist` with `python3 -m http.server 8000 --directory dist`.
+For GitHub Pages, push to main, then set Settings → Pages → Source to GitHub Actions. The included workflow tests geometry and deploys the static files.
+## Features
+- A-series, B-series, US sizes, and custom measurements. Independent spine, flap, bleed, and printer margin controls.
+- Auto paper recommendation with portrait/landscape fit; A5 + 5 mm spine + 20 mm folding allowance = 341 × 250 mm trim, 347 × 256 mm with 3 mm bleed.
+- Editable layered text, image, shape and background designs. Upload custom font files and use Unicode text, including right-to-left scripts with a compatible font.
+- Live 3D book view and print sheet with fold and cut guides; duplicate, reorder, undo/redo and keyboard nudging.
+- Name tag repeats on physical paper, multi-page PDF, image and editable project export.
+- Local image background removal by edge-connected color matching (best on solid backgrounds; not AI segmentation). Imported images may be downsampled for device memory.
+- Projects autosave in browser storage; download project files for backup or moving between devices.
+## Printing
+Print PDFs using Actual Size / 100% scaling. Verify physical measurements with a ruler before trimming or wrapping. Fold slots are calculated for a rectangular wrap; corner relief cuts are optional. Large sheets may be exported below 300 DPI to limit memory. The app does not communicate with a printer or guarantee printer paper handling.
+## Tests
+`node tests/geometry.test.cjs`
+
+## Version 1.1
+- Ten school subject presets; select one to insert/update the subject text while retaining the design. Embedded Noto Sans Thaana and Noto Sans Arabic fonts are OFL-licensed.
+- Campap F5 (160 × 210 mm) and 150 × 210 / 165 × 210 notebook presets. Measure actual monitor-book dimensions and spine.
+- Right-bound cover support for RTL books, manual portrait/landscape paper override, and expanded exact print settings and paper clearance guidance.
