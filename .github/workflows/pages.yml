@@ -27,8 +27,7 @@ jobs:
           node tests/subject-batch.test.cjs
           node tests/rtl-artwork.test.cjs
           node tests/text-fit.test.cjs
-          node tests/book-catalog.test.cjs
-          node --check dist/book-catalog.js
+          node tests/studio.test.cjs
           node --check dist/text-fit.js
           node --check dist/subject-batch.js
           node --check dist/print-marks.js

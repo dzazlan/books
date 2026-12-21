@@ -63,3 +63,10 @@ Print PDFs using Actual Size / 100% scaling. Verify physical measurements with a
 - Browse the 16 school books from the [Chandelier Writing Books collection](https://chandelier.mv/collections/educational-books) by photo or search. Product photographs are displayed as remote reference images, never added to the cover or print.
 - A5/A4 hardcover titles prefill the nominal format; other titles require measured dimensions or an explicitly chosen standard format. Measure the closed book and spine before applying. The paper preview automatically includes bleed, folds and printer margins.
 - Preserves full-wrap, name tags, RTL subject reflow, font and image uploads, background removal, individual lock controls, batch exports, 3D and fold reference.
+
+## v3.0.0 — complete studio redesign
+- New dark editing stage, vertically arranged tools, single contextual panel and large mobile touch controls. Phones start with the front cover enlarged; switch instantly to full wrap, back, or spine.
+- One-tap standard book and label size cards with automatic paper fit. Removed the Chandelier photo picker because its product listings don't establish measurements. Standard dimensions are nominal; spine, flap, and custom measurements remain optional settings.
+- Live text field list; select text or double-tap it to edit in the contextual panel, adjust font, color, size, alignment, and advanced typography.
+- Direct add-image and full-wrap background tools, image thumbnails, replace image while preserving its frame, resizing handles, background removal, and locking / arrangement.
+- Existing projects, subject variants, RTL reflection, fonts, print marks, 3D and cut/fold views are retained.
