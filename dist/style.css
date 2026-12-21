@@ -72,3 +72,32 @@ dialog{width:min(570px,calc(100vw - 24px));max-height:calc(100dvh - 26px);paddin
 @media(max-width:490px){.brand>span{display:none}.top{gap:5px}.project{min-width:45px}.header-button{padding:6px;min-width:33px}.top-actions{gap:2px}.top-actions .header-button.icon-button{width:30px;min-width:30px}.top-actions .export-button{padding:8px 9px}.viewtabs button{gap:4px;padding:5px 6px}.viewtabs button .icon{display:none}.paper-chip .icon{display:none}.paper-chip{font-size:11px}.quick-add button{font-size:11px;padding:6px 4px;gap:4px}.quick-add button .icon{width:16px;height:16px}.batch-subject{padding:7px;gap:3px}.batch-subject span{font-size:13px}}
 @media(max-width:900px) and (max-height:680px){.app.drawer-left,.app.drawer-right{grid-template-rows:minmax(0,1fr) minmax(0,50%)}.app.drawer-left .editbar,.app.drawer-right .editbar{min-height:32px;padding:2px 7px}.app.drawer-left .workbar,.app.drawer-right .workbar{min-height:39px;padding:3px 8px}.app.drawer-left .selection-bar,.app.drawer-right .selection-bar{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Layer arrangement: the visual stack follows the actual paint order. */
+.arrange-card{margin:12px 0;padding:12px;background:#f8f7fc;border:1px solid #e2ddec;border-radius:12px}
+.arrange-card h3{margin:0;font-size:13px;color:#282435}
+.arrange-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.arrange-heading .small-btn{min-height:30px;padding:4px 12px}
+.arrange-selected{margin:6px 0 9px;font-size:12px;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.arrange-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.arrange-actions .arrange-button{display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 5px;min-height:42px;font-size:11px;white-space:normal;line-height:1.25}
+.arrange-button span{font-size:20px;font-weight:650;line-height:1;color:#7655cf}
+.arrange-button:disabled{opacity:.42;cursor:not-allowed}
+.stack-edge{display:flex;align-items:center;justify-content:space-between;margin:13px 0 7px;font-size:10px;letter-spacing:.07em;font-weight:750;color:#64538b}
+.stack-edge span{letter-spacing:0;font-weight:500;color:var(--muted)}
+.layer-row{position:relative;align-items:stretch;gap:5px}
+.layer-row .layer{min-width:0;flex:1;padding-left:5px;gap:6px}
+.layer-grip{flex:none;width:27px;min-height:44px;padding:0;display:grid;place-items:center;border:1px solid transparent;background:transparent;color:#8a829f;cursor:grab;touch-action:none}
+.layer-grip:hover,.selected-row .layer-grip{color:#7655cf;background:#ede8f8;border-color:#ded4f4}
+.layer-grip:disabled{opacity:.3;cursor:not-allowed;background:transparent;border-color:transparent}
+.sorting-active .layer-grip{cursor:grabbing}
+.layer-row.sorting-source{opacity:.4}
+.layer-row.drop-before::before,.layer-row.drop-after::after{content:"";position:absolute;left:0;right:0;height:3px;border-radius:3px;background:#7655cf;box-shadow:0 0 0 1px #fff;z-index:3;pointer-events:none}
+.layer-row.drop-before::before{top:-4px}
+.layer-row.drop-after::after{bottom:-4px}
+.fixed-background{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:10px;border:1px dashed var(--line);border-radius:9px;color:var(--muted);font-size:12px}
+.fixed-background>span{font-size:20px;color:#8476a9}
+.fixed-background b,.fixed-background small{display:block}
+.fixed-background b{font-weight:650;color:#454052}
+.fixed-background small{margin-top:2px;font-size:11px}
+@media(max-width:420px){.selection-tools{gap:4px}.selection-tools .icon-button{min-width:34px;width:34px;padding:5px}.selection-tools .selection-edit{padding:6px 7px;font-size:12px}}

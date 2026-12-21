@@ -5,6 +5,7 @@ const {handlePoints,hitHandle,resizeBox,initialImageBox,normalizedBox,pointerToD
 const $=id=>document.getElementById(id),{sizes,papers,geometry,paperPlan,num}=CoverGeometry;
 const {SUBJECTS,rtlSubject,isLocked,editable,subjectFields,subjectStyle,applySubject,subjectVariant,selectedSubjects,pageCount,initializeArtworkBindings,changeBinding,layerRenderPlan,withArtworkTransform,sourceX,backgroundPlan}=CoverSubjects;
 const {fitSubjectText}=CoverTextFit;
+const {availability:layerOrderAvailability,reorder:reorderLayers}=CoverLayerOrder;
 const clone=v=>JSON.parse(JSON.stringify(v)), uid=()=>Math.random().toString(36).slice(2,10), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const textLayer=(text,region,x,y,w,h,size,color='#fff',extra={})=>({id:uid(),type:'text',text,region,x,y,w,h,size,color,font:'Arial',weight:'700',align:'left',direction:'auto',rotation:0,opacity:1,...extra});
 const rectLayer=(region,x,y,w,h,color,extra={})=>({id:uid(),type:'shape',shape:'rectangle',region,x,y,w,h,color,rotation:0,opacity:1,...extra});
@@ -237,6 +238,70 @@ function textName(l,i){const role=PROFILE_FIELDS.find(x=>x[0]===l.role);if(role)
 function textFields(){const ls=S.layers.filter(l=>l.type==='text'&&!subjectFields(S).includes(l));
  return '<div class="text-fields">'+ls.map((l,i)=>'<div class="text-field-card '+(isLocked(l)?'locked':'')+'"><div class="text-field-head"><label for="quick-text-'+esc(l.id)+'">'+esc(textName(l,i))+'</label><button data-layer="'+esc(l.id)+'" aria-label="Style '+esc(textName(l,i))+'">'+(isLocked(l)?'Locked':'Style ↗')+'</button></div><textarea id="quick-text-'+esc(l.id)+'" data-quick-text="'+esc(l.id)+'" dir="auto" rows="'+(l.text.includes('\n')?2:1)+'" '+(isLocked(l)?'disabled':'')+'>'+esc(l.text)+'</textarea></div>').join('')+'</div>'+(ls.length?'':'<p class="hint">No other text yet. Add a text box to your cover.</p>');
 }
+function layerName(l){return l.type==='text'?(l.text||'Empty text'):l.type==='image'?(l.name||'Image'):(l.shape||'Shape')}
+function arrangeButtons(l){
+ const available=layerOrderAvailability(S.layers,l?.id);
+ return '<div class="arrange-actions" role="group" aria-label="Layer order">'+[['front','⇈','Bring to front'],['forward','↑','Bring forward'],['backward','↓','Send backward'],['back','⇊','Send to back']].map(([action,icon,label])=>'<button class="small-btn arrange-button" data-order="'+action+'" '+(available[action]?'':'disabled')+'><span aria-hidden="true">'+icon+'</span>'+label+'</button>').join('')+'</div>';
+}
+function renderLayerPanel(){
+ const l=S.layers.find(x=>x.id===selected),fields=new Set(subjectFields(S));
+ return '<div class="layer-heading"><h3>'+S.layers.length+' elements</h3><span class="muted">'+S.layers.filter(isLocked).length+' locked</span></div><div class="arrange-card"><div class="arrange-heading"><h3>Arrange layers</h3><button id="layerEditSelected" class="small-btn" '+(l?'':'disabled')+'>Edit</button></div><p class="arrange-selected" aria-live="polite">'+(l?esc(layerName(l))+(isLocked(l)?' · Locked':''):'Select an element below')+'</p>'+arrangeButtons(l)+'</div><p class="hint">Drag a handle to reorder. The top layer appears in front.</p><div class="lock-actions"><button class="small-btn" id="lockArtwork">Lock artwork</button><button class="small-btn" id="unlockAll">Unlock all</button></div>'+(S.layers.length?'<div class="stack-edge">FRONT <span>Top of stack</span></div><div class="layer-list">'+[...S.layers].reverse().map(l=>'<div class="layer-row '+(l.id===selected?'selected-row':'')+'" data-layer-id="'+esc(l.id)+'"><button class="layer-grip" data-layer-grip="'+esc(l.id)+'" '+(isLocked(l)?'disabled':'')+' title="Drag to reorder" aria-label="Drag '+esc(layerName(l))+' to reorder"><svg viewBox="0 0 16 20" width="16" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="4" r="1.4"/><circle cx="11" cy="4" r="1.4"/><circle cx="5" cy="10" r="1.4"/><circle cx="11" cy="10" r="1.4"/><circle cx="5" cy="16" r="1.4"/><circle cx="11" cy="16" r="1.4"/></svg></button><button class="layer '+(l.id===selected?'active':'')+'" data-layer-select="'+esc(l.id)+'" aria-pressed="'+(l.id===selected)+'"><span class="layer-thumbnail">'+(l.type==='image'&&l.src?'<img src="'+esc(l.src)+'" alt="">':l.type==='text'?'T':'■')+'</span><span class="lname">'+esc(layerName(l))+(fields.has(l)?'<small class="subject-chip">Subject</small>':'')+'</span><small>'+esc(l.region)+'</small></button><button class="layer-lock '+(isLocked(l)?'locked':'')+'" data-toggle-lock="'+esc(l.id)+'" title="'+(isLocked(l)?'Unlock':'Lock')+' element" aria-label="'+(isLocked(l)?'Unlock':'Lock')+' '+esc(layerName(l))+'" aria-pressed="'+isLocked(l)+'">'+(isLocked(l)?'🔒':'🔓')+'</button></div>').join('')+'</div><div class="stack-edge">BACK <span>Bottom of stack</span></div>':'<p class="hint">Add text or an image to start designing.</p>')+'<div class="fixed-background"><span aria-hidden="true">▧</span><div><b>Background</b><small>Always behind all elements</small></div></div>';
+}
+function selectLayerForArrange(id){
+ const l=S.layers.find(x=>x.id===id);if(!l)return;
+ selected=id;showLayer(l);inspectorOpen=false;tab='layers';renderLeft();renderInspector();render();
+}
+function orderLayer(id,action,targetId){
+ const next=reorderLayers(S.layers,id,action,targetId);
+ if(next===S.layers)return false;
+ const scroll=$('leftContent').scrollTop;
+ mutate(()=>{S.layers=next;selected=id});
+ if(tab==='layers'&&!inspectorOpen)$('leftContent').scrollTop=scroll;
+ return true;
+}
+// Use a pointer-captured drag handle, so sorting also works on touch screens.
+let layerSort=null;
+function updateLayerDrop(y){
+ if(!layerSort)return;
+ const rows=[...$('leftContent').querySelectorAll('.layer-row')].filter(row=>row.dataset.layerId!==layerSort.id);
+ for(const row of rows)row.classList.remove('drop-before','drop-after');
+ if(!rows.length)return;
+ const target=rows.find(row=>{const r=row.getBoundingClientRect();return y<r.top+r.height/2;});
+ const row=target||rows[rows.length-1],action=target?'above':'below';
+ row.classList.add(target?'drop-before':'drop-after');
+ layerSort.targetId=row.dataset.layerId;layerSort.action=action;
+}
+function sortScroll(){
+ if(!layerSort||!layerSort.moved)return;
+ const panel=$('leftContent'),r=panel.getBoundingClientRect(),y=layerSort.y;
+ const speed=y<r.top+42?-Math.min(15,(r.top+42-y)/3):y>r.bottom-42?Math.min(15,(y-r.bottom+42)/3):0;
+ if(speed){panel.scrollTop+=speed;updateLayerDrop(y)}
+ layerSort.raf=requestAnimationFrame(sortScroll);
+}
+$('leftContent').addEventListener('pointerdown',e=>{
+ const grip=e.target.closest('[data-layer-grip]');
+ if(!grip||grip.disabled||e.button>0||layerSort)return;
+ e.preventDefault();const panel=$('leftContent');
+ layerSort={id:grip.dataset.layerGrip,pointer:e.pointerId,startY:e.clientY,y:e.clientY,moved:false};
+ panel.setPointerCapture(e.pointerId);
+});
+$('leftContent').addEventListener('pointermove',e=>{
+ if(!layerSort||layerSort.pointer!==e.pointerId)return;
+ e.preventDefault();layerSort.y=e.clientY;
+ if(!layerSort.moved&&Math.abs(e.clientY-layerSort.startY)<5)return;
+ if(!layerSort.moved){layerSort.moved=true;const source=[...$('leftContent').querySelectorAll('.layer-row')].find(row=>row.dataset.layerId===layerSort.id);source?.classList.add('sorting-source');$('leftContent').classList.add('sorting-active');sortScroll()}
+ updateLayerDrop(e.clientY);
+});
+function finishLayerSort(e,commit){
+ if(!layerSort||e.pointerId!==layerSort.pointer)return;
+ const sort=layerSort,panel=$('leftContent');layerSort=null;cancelAnimationFrame(sort.raf);
+ panel.classList.remove('sorting-active');panel.querySelectorAll('.sorting-source,.drop-before,.drop-after').forEach(row=>row.classList.remove('sorting-source','drop-before','drop-after'));
+ if(panel.hasPointerCapture(e.pointerId))panel.releasePointerCapture(e.pointerId);
+ if(commit){if(!sort.moved||!orderLayer(sort.id,sort.action,sort.targetId))selectLayerForArrange(sort.id)}
+}
+$('leftContent').addEventListener('pointerup',e=>finishLayerSort(e,true));
+$('leftContent').addEventListener('pointercancel',e=>finishLayerSort(e,false));
+$('leftContent').addEventListener('lostpointercapture',e=>finishLayerSort(e,false));
 function renderLeft(){
  const title=TOOL_TITLES[tab]||TOOL_TITLES.text;
  $('drawerTitle').textContent=title[0];$('panelSubtitle').textContent=title[1];$('modeSwitch').hidden=tab!=='setup';
@@ -252,7 +317,7 @@ function renderLeft(){
  if(tab==='text')html='<button class="action-card" id="addText"><span class="action-icon">T</span><span><strong>Add text</strong><small>Place a new text box on your cover</small></span><span class="action-arrow">＋</span></button>'+subjectControl()+'<div class="panel-title"><h3>Cover text</h3><button class="small-btn" id="addFont">＋ Font</button></div>'+textFields();
  if(tab==='templates')html='<h3>Design templates</h3><div class="template-grid">'+[['watercolor','Watercolor sky'],['ocean','Oceanic'],['editorial','Editorial'],['bloom','Soft gradient'],['blank','Blank canvas']].map(([k,n])=>'<button class="template '+(S.background===k?'active':'')+'" data-template="'+k+'"><div class="template-art '+k+'">'+(k==='blank'?'＋':k==='watercolor'?'<span class="sample-paper">Aa</span>':'Aa')+'</div>'+n+'</button>').join('')+'</div><p class="hint">Applying a template replaces your design. Undo restores it.</p><div class="section"><h3>Shapes</h3><div class="add-grid">'+[['addRect','▭','Rectangle'],['addCircle','◯','Ellipse'],['addTorn','≋','Torn paper']].map(([id,icon,name])=>'<button id="'+id+'" class="add-tile"><span>'+icon+'</span><strong>'+name+'</strong></button>').join('')+'</div></div>'+backgroundControls();
  if(tab==='elements'){const images=S.layers.filter(l=>l.type==='image');html='<button class="action-card" id="addImage"><span class="action-icon">＋</span><span><strong>Upload an image</strong><small>Add a photo, logo or illustration</small></span><span class="action-arrow">›</span></button><button class="action-card neutral" id="uploadBackground"><span class="action-icon">▧</span><span><strong>Full-wrap background</strong><small>One continuous image behind everything</small></span><span class="action-arrow">›</span></button><div class="section"><h3>Images in this design</h3>'+ (images.length?'<div class="media-grid">'+images.map(l=>'<button class="media-card '+(l.id===selected?'active':'')+'" data-layer="'+esc(l.id)+'"><img src="'+esc(l.src)+'" alt=""><strong>'+esc(l.name||'Image')+'</strong><small>'+esc(l.region)+(isLocked(l)?' · Locked':'')+'</small></button>').join('')+'</div>':'<p class="hint">Add your first image. You can move it and resize it using the corner handles.</p>')+'</div>'+backgroundControls();}
- if(tab==='layers')html='<div class="layer-heading"><h3>'+S.layers.length+' elements</h3><span class="muted">'+S.layers.filter(isLocked).length+' locked</span></div><div class="lock-actions"><button class="small-btn" id="lockArtwork">Lock artwork</button><button class="small-btn" id="unlockAll">Unlock all</button></div><p class="hint">Tap a layer to edit. Locked elements stay in place.</p><div class="layer-list">'+[...S.layers].reverse().map(l=>'<div class="layer-row"><button class="layer '+(l.id===selected?'active':'')+'" data-layer="'+esc(l.id)+'"><span class="layer-thumbnail">'+(l.type==='image'&&l.src?'<img src="'+esc(l.src)+'" alt="">':l.type==='text'?'T':'■')+'</span><span class="lname">'+esc(l.type==='text'?l.text:l.type==='image'?l.name||'Image':l.shape)+(subjectFields(S).includes(l)?'<small class="subject-chip">Subject</small>':'')+'</span><small>'+esc(l.region)+'</small></button><button class="layer-lock '+(isLocked(l)?'locked':'')+'" data-toggle-lock="'+esc(l.id)+'" title="'+(isLocked(l)?'Unlock':'Lock')+' element" aria-label="'+(isLocked(l)?'Unlock':'Lock')+' '+esc(l.type==='text'?l.text:l.name||l.type)+'" aria-pressed="'+isLocked(l)+'">'+(isLocked(l)?'🔒':'🔓')+'</button></div>').join('')+'</div>'+(S.layers.length?'':'<p class="hint">Add text or an image to start designing.</p>');
+ if(tab==='layers')html=renderLayerPanel();
  $('leftContent').innerHTML=html;
 }
 function lf(label,key,value,type='number',attrs=''){return '<div class="field"><label for="l-'+key+'">'+label+'</label><input id="l-'+key+'" data-l="'+key+'" type="'+type+'" value="'+esc(value)+'" '+attrs+'></div>'}
@@ -277,7 +342,7 @@ function renderInspector(){
  if(l.type==='image')html='<div class="property-hero"><img src="'+esc(l.src)+'" alt=""><div><strong>'+esc(l.name||'Image')+'</strong><small>'+nice(box[2])+' × '+nice(box[3])+' mm</small></div></div><button class="action-card" id="replaceImage"><span class="action-icon">↻</span><span><strong>Replace image</strong><small>Keep its position and size</small></span></button><button class="block-button" id="removeBg">Remove background <span>✧</span></button><div class="field"><label for="tolerance">Removal strength</label><input id="tolerance" type="range" min="15" max="140" value="60"></div><p class="hint">Best for solid or uniform backgrounds.</p><div class="row">'+lf('Width (mm)','widthMm',nice(box[2]),'number','min=".5" max="3000" step=".5"')+lf('Height (mm)','heightMm',nice(box[3]),'number','min=".5" max="3000" step=".5"')+'</div><label class="aspect-check"><input id="imageRatio" data-l="aspect" type="checkbox" '+(l.aspect!==false?'checked':'')+'> Keep image proportions</label>'+placement+ls('Image fit','fit',[['contain','Fit entire image'],['cover','Fill frame']],l.fit)+'<button class="block-button" id="useAsBackground">Use as full-wrap background <span>›</span></button>';
  if(l.type==='shape')html=ls('Shape','shape',[['rectangle','Rectangle'],['round','Rounded'],['circle','Ellipse'],['torn','Torn paper']],l.shape)+lf('Fill','color',l.color,'color')+placement+(l.shape==='torn'?lf('Torn edge (%)','roughness',Math.round((l.roughness??.72)*100),'number','min="0" max="100" step="5"'):'');
  html+=card('position-'+l.type,'Position & size',(l.type==='image'?'':'<div class="row">'+lf('Width (mm)','widthMm',nice(box[2]),'number','min=".5" max="3000" step=".5"')+lf('Height (mm)','heightMm',nice(box[3]),'number','min=".5" max="3000" step=".5"')+'</div>')+'<div class="row">'+lf('X (%)','x',nice(l.x*100),'number','step=".5"')+lf('Y (%)','y',nice(l.y*100),'number','step=".5"')+'</div><div class="row">'+lf('Rotation °','rotation',l.rotation||0,'number','step="1"')+lf('Opacity %','opacity',Math.round((l.opacity??1)*100),'number','min="0" max="100"')+'</div>',l.type==='shape');
- html+='<div class="row"><button class="small-btn" id="layerUp">Bring forward</button><button class="small-btn" id="layerDown">Send back</button></div><div class="row" style="margin-top:8px"><button class="small-btn" id="inspectorLock">Lock</button><button class="small-btn" id="duplicate">Duplicate</button><button class="small-btn danger" id="deleteLayer">Delete</button></div>';
+ html+='<div class="arrange-card"><h3>Layer order</h3>'+arrangeButtons(l)+'</div><div class="row" style="margin-top:8px"><button class="small-btn" id="inspectorLock">Lock</button><button class="small-btn" id="duplicate">Duplicate</button><button class="small-btn danger" id="deleteLayer">Delete</button></div>';
  }
  $('inspector').innerHTML=html;
  $('printSummary').innerHTML='<div class="label">Recommended paper</div><div class="paper">'+esc(p.name)+' <span class="pill '+(!p.fit?'warn':'')+'">'+(p.fit?'Fits':'Too small')+'</span></div><p class="muted">'+p.pw+' × '+p.ph+' mm · '+p.orientation+'</p><button class="primary" id="quickExport">Export print PDF</button>';
@@ -306,7 +371,7 @@ function download(blob,name){let a=document.createElement('a'),url=URL.createObj
 const filename=()=>S.name.replace(/[^\p{L}\p{N}_-]+/gu,'-').replace(/^-|-$/g,'')||'covercraft';
 function getProjects(){try{return JSON.parse(localStorage.getItem('covercraft-projects')||'[]')}catch{return[]}}
 function saveProject(){let projects=getProjects(),idx=projects.findIndex(p=>p.name===S.name);if(idx>=0)projects[idx]=clone(S);else projects.push(clone(S));try{localStorage.setItem('covercraft-projects',JSON.stringify(projects));toast('Project saved')}catch{toast('Storage full. Download project instead.')}projectsDialog()}
-function projectsDialog(){modal('Projects','<button class="primary" id="saveProject">Save current project</button> <button class="secondary" id="importProject">Import</button><button class="block-button" style="margin-top:12px" id="saveJson">Download project file <span>↓</span></button><h3>Saved projects</h3>'+getProjects().map((p,i)=>'<div class="project-row"><div><strong>'+esc(p.name)+'</strong><p class="hint">'+esc(p.mode)+' · '+p.w+' × '+p.h+' mm</p></div><button class="secondary" data-open-project="'+i+'">Open</button><button class="danger" aria-label="Delete saved project" data-remove-project="'+i+'">×</button></div>').join('')+'<p class="hint">CoverCraft v3.0.0 · Your projects are stored on this device.</p>')}
+function projectsDialog(){modal('Projects','<button class="primary" id="saveProject">Save current project</button> <button class="secondary" id="importProject">Import</button><button class="block-button" style="margin-top:12px" id="saveJson">Download project file <span>↓</span></button><h3>Saved projects</h3>'+getProjects().map((p,i)=>'<div class="project-row"><div><strong>'+esc(p.name)+'</strong><p class="hint">'+esc(p.mode)+' · '+p.w+' × '+p.h+' mm</p></div><button class="secondary" data-open-project="'+i+'">Open</button><button class="danger" aria-label="Delete saved project" data-remove-project="'+i+'">×</button></div>').join('')+'<p class="hint">CoverCraft v3.1.0 · Your projects are stored on this device.</p>')}
 let exportBusy=false;
 function currentMarkMode(){return document.querySelector('input[name=printMarkMode]:checked')?.value==='clean'?'clean':'minimal'}
 function printMarkOptions(mode='minimal'){return '<section class="print-mark-options"><h3>Print marks</h3><label class="radio-option"><input type="radio" name="printMarkMode" value="minimal" '+(mode==='minimal'?'checked':'')+'><span><strong>Subtle edge marks</strong><small>Short light-gray trim and fold ticks in waste paper only. Never across the cover or spine.</small></span></label><label class="radio-option"><input type="radio" name="printMarkMode" value="clean" '+(mode==='clean'?'checked':'')+'><span><strong>No marks</strong><small>Artwork only. Use the reference or measurements to cut and fold.</small></span></label></section>';}
@@ -392,7 +457,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.
  if(d.dock){if(drawer===d.dock){closeDrawer();return}openTool(d.dock);return}
  if(d.focus){focusSurface=d.focus;zoom=1;$('zoomLabel').textContent='Fit';closeDrawer();if(l&&focusSurface!=='wrap'&&l.region!==focusSurface&&l.region!=='wrap'){selected=null;inspectorOpen=false}refresh();return}
  if(d.tab){openTool(d.tab);return}if(d.view){switchView(d.view);return}if(d.mode&&d.mode!==S.mode){mutate(()=>{modeDrafts[S.mode]=clone(S);if(modeDrafts[d.mode]){S=clone(modeDrafts[d.mode]);selected=null}else{S=Object.assign(defaultState(),{mode:d.mode,name:d.mode==='tag'?'My name tags':'My school book'});if(d.mode==='tag'){S.w=70;S.h=30;S.preset='70 × 30';S.bleed=1}makeTemplate('ocean')}view='design';tab='setup';inspectorOpen=false;focusSurface=mobileLayout()?'front':'wrap';zoom=1});return}
- if(d.template){mutate(()=>{makeTemplate(d.template);inspectorOpen=false});closeDrawer();return}if(d.color){mutate(()=>changeState('color',d.color));return}if(d.toggleLock){toggleLock(S.layers.find(l=>l.id===d.toggleLock));return}if(d.layer){selected=d.layer;const layer=S.layers.find(l=>l.id===selected);if(layer)showLayer(layer);refresh();openInspector(false);return}
+ if(d.template){mutate(()=>{makeTemplate(d.template);inspectorOpen=false});closeDrawer();return}if(d.color){mutate(()=>changeState('color',d.color));return}if(d.toggleLock){toggleLock(S.layers.find(l=>l.id===d.toggleLock));return}if(d.order){orderLayer(selected,d.order);return}if(d.layerSelect||d.layerGrip){selectLayerForArrange(d.layerSelect||d.layerGrip);return}if(d.layer){selected=d.layer;const layer=S.layers.find(l=>l.id===selected);if(layer)showLayer(layer);refresh();openInspector(false);return}
  if(d.openProject!==undefined){let p=getProjects()[+d.openProject];if(valid(p)){mutate(()=>{S=p;selected=null;view='design';tab='text';inspectorOpen=false;closeDrawer()});loadFonts();$('modal').close();toast('Project opened')}return}
  if(d.removeProject!==undefined){let a=getProjects();a.splice(+d.removeProject,1);localStorage.setItem('covercraft-projects',JSON.stringify(a));projectsDialog();return}
  if(d.size){const values=sizeValues(d.size);if(values){mutate(()=>{delete S.catalogBook;Object.assign(S,{preset:d.size,w:values[0],h:values[1],paper:'Auto',orientation:'auto'});zoom=1;$('zoomLabel').textContent='Fit'});toast(d.size+' selected')}return}
@@ -425,7 +490,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.
  case 'clearSelectionQuick':case 'clearSelection':selected=null;inspectorOpen=false;closeDrawer();refresh();break;case 'viewGuide':switchView('guide');break;
  case 'quickDuplicate':case 'duplicate':if(editable(l))mutate(()=>{let copy={...l,id:uid(),x:l.x+.04,y:l.y+.04};S.layers.push(copy);selected=copy.id});break;
  case 'quickDelete':case 'deleteLayer':if(editable(l))mutate(()=>{S.layers=S.layers.filter(x=>x.id!==l.id);selected=null;inspectorOpen=false;closeDrawer()});break;
- case 'layerUp':case 'layerDown':if(editable(l))mutate(()=>{let i=S.layers.indexOf(l),j=i+(id==='layerUp'?1:-1);if(j>=0&&j<S.layers.length){[S.layers[i],S.layers[j]]=[S.layers[j],S.layers[i]]}});break;
+ case 'quickArrange':openTool('layers');break;case 'layerEditSelected':if(l)openInspector(false);break;
  case 'removeBg':removeBackground();break;
  case 'zoomIn':zoom=Math.min(3,zoom+.25);$('zoomLabel').textContent=Math.round(zoom*100)+'%';render();break;
  case 'zoomOut':zoom=Math.max(.5,zoom-.25);$('zoomLabel').textContent=Math.round(zoom*100)+'%';render();break;
@@ -470,7 +535,7 @@ $('art').addEventListener('pointerdown',e=>{
  let l=handle?S.layers.find(l=>l.id===selected):[...S.layers].reverse().find(l=>editable(l)&&hit(l,g,x,y));
  if(!l){selected=null;if(!mobileLayout())inspectorOpen=false;$('art').setPointerCapture(e.pointerId);drag={mode:'pan',pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY,left:$('workspace').scrollLeft,top:$('workspace').scrollTop};renderInspector();renderLeft();render();return}
  selected=l.id;$('art').setPointerCapture(e.pointerId);const plan=layerRenderPlan(S,l,g),native=plan.geometry;
- drag={mode:handle?'resize':'move',handle,l,x:sourceX(plan,g,x),y,plan,g,box:boxFor(l,native),old:clone(S),moved:false,pointerId:e.pointerId,region:[...(native.regions[l.region]||native.regions.wrap)]};if(!mobileLayout())inspectorOpen=true;renderLeft();renderInspector();render();
+ drag={mode:handle?'resize':'move',handle,l,x:sourceX(plan,g,x),y,plan,g,box:boxFor(l,native),old:clone(S),moved:false,pointerId:e.pointerId,region:[...(native.regions[l.region]||native.regions.wrap)]};if(!mobileLayout()&&tab!=='layers')inspectorOpen=true;renderLeft();renderInspector();render();
 });
 $('art').addEventListener('pointermove',e=>{
  if(!drag){if(view==='design'&&e.pointerType==='mouse'){let [x,y]=pointer(e),g=geometry(S),h=selectedHandle(g,x,y,false);$('art').style.cursor=h?(h.name==='n'||h.name==='s'?'ns-resize':h.name==='e'||h.name==='w'?'ew-resize':h.name==='nw'||h.name==='se'?'nwse-resize':'nesw-resize'):[...S.layers].reverse().some(l=>editable(l)&&hit(l,g,x,y))?'move':'default'}return}

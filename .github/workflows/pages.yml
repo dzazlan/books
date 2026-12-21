@@ -28,6 +28,8 @@ jobs:
           node tests/rtl-artwork.test.cjs
           node tests/text-fit.test.cjs
           node tests/studio.test.cjs
+          node tests/layer-order.test.cjs
+          node --check dist/layer-order.js
           node --check dist/text-fit.js
           node --check dist/subject-batch.js
           node --check dist/print-marks.js

@@ -70,3 +70,8 @@ Print PDFs using Actual Size / 100% scaling. Verify physical measurements with a
 - Live text field list; select text or double-tap it to edit in the contextual panel, adjust font, color, size, alignment, and advanced typography.
 - Direct add-image and full-wrap background tools, image thumbnails, replace image while preserving its frame, resizing handles, background removal, and locking / arrangement.
 - Existing projects, subject variants, RTL reflection, fonts, print marks, 3D and cut/fold views are retained.
+
+## v3.1.0 — layer arrangement
+- Layers are displayed from front to back. Select a layer to arrange it, use the four order controls, or drag its six-dot handle on desktop or mobile.
+- Bring to front, bring forward, send backward and send to back are available in the layer panel and element properties; the selected-element toolbar opens Layers directly.
+- Reordering updates canvas, 3D and exports using the same paint order. Undo/redo and saved projects retain the order. Locked elements cannot be dragged or reordered; the full-wrap background stays behind all elements.
