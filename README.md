@@ -75,3 +75,8 @@ Print PDFs using Actual Size / 100% scaling. Verify physical measurements with a
 - Layers are displayed from front to back. Select a layer to arrange it, use the four order controls, or drag its six-dot handle on desktop or mobile.
 - Bring to front, bring forward, send backward and send to back are available in the layer panel and element properties; the selected-element toolbar opens Layers directly.
 - Reordering updates canvas, 3D and exports using the same paint order. Undo/redo and saved projects retain the order. Locked elements cannot be dragged or reordered; the full-wrap background stays behind all elements.
+
+## v3.2.0 — text effects
+- Select any unlocked text element and open Text effects. Enable a drop shadow and adjust color, opacity, blur, and horizontal/vertical offset in millimetres.
+- Choose Paper grain, Watercolor, Distressed ink, or Metallic sheen, with independent intensity and texture size. The effects reuse the text's existing color and font.
+- Effects render with the full shaped text, including Dhivehi and Arabic titles, and are saved in projects and shared by preview, 3D, PNG, and subject-set PDF exports. Sliders preview changes immediately and support undo/redo. Use Reset effects to restore plain text.

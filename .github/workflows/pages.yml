@@ -29,6 +29,8 @@ jobs:
           node tests/text-fit.test.cjs
           node tests/studio.test.cjs
           node tests/layer-order.test.cjs
+          node tests/text-effects.test.cjs
+          node --check dist/text-effects.js
           node --check dist/layer-order.js
           node --check dist/text-fit.js
           node --check dist/subject-batch.js

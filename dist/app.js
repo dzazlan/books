@@ -5,6 +5,7 @@ const {handlePoints,hitHandle,resizeBox,initialImageBox,normalizedBox,pointerToD
 const $=id=>document.getElementById(id),{sizes,papers,geometry,paperPlan,num}=CoverGeometry;
 const {SUBJECTS,rtlSubject,isLocked,editable,subjectFields,subjectStyle,applySubject,subjectVariant,selectedSubjects,pageCount,initializeArtworkBindings,changeBinding,layerRenderPlan,withArtworkTransform,sourceX,backgroundPlan}=CoverSubjects;
 const {fitSubjectText}=CoverTextFit;
+const {TEXTURES,settings:textEffectSettings,setEffect:setTextEffect,resetEffects:resetTextEffects,paintTextWithEffects}=CoverTextEffects;
 const {availability:layerOrderAvailability,reorder:reorderLayers}=CoverLayerOrder;
 const clone=v=>JSON.parse(JSON.stringify(v)), uid=()=>Math.random().toString(36).slice(2,10), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const textLayer=(text,region,x,y,w,h,size,color='#fff',extra={})=>({id:uid(),type:'text',text,region,x,y,w,h,size,color,font:'Arial',weight:'700',align:'left',direction:'auto',rotation:0,opacity:1,...extra});
@@ -122,17 +123,19 @@ function drawTornPaper(ctx,l,w,h){
 function drawLayer(ctx,l,g){const [x,y,w,h]=boxFor(l,g);if(w<=0||h<=0)return;ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate((l.rotation||0)*Math.PI/180);ctx.translate(-w/2,-h/2);ctx.globalAlpha=l.opacity??1;
  if(l.type==='shape'){ctx.fillStyle=l.color;if(l.shape==='torn'){drawTornPaper(ctx,l,w,h)}else if(l.shape==='circle'){ctx.beginPath();ctx.ellipse(w/2,h/2,w/2,h/2,0,0,Math.PI*2);ctx.fill()}else if(l.shape==='round'){round(ctx,0,0,w,h,Math.min(w,h)*.13);ctx.fill()}else ctx.fillRect(0,0,w,h)}
  if(l.type==='image'){const i=img(l.src);if(i){if(l.fit==='cover'){let z=Math.max(w/i.naturalWidth,h/i.naturalHeight);ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();ctx.drawImage(i,(w-i.naturalWidth*z)/2,(h-i.naturalHeight*z)/2,i.naturalWidth*z,i.naturalHeight*z)}else{let z=Math.min(w/i.naturalWidth,h/i.naturalHeight);ctx.drawImage(i,(w-i.naturalWidth*z)/2,(h-i.naturalHeight*z)/2,i.naturalWidth*z,i.naturalHeight*z)}}}
- if(l.type==='text'){const r=g.regions[l.region]||g.regions.wrap;let f=Math.max(.2,(l.size||.05)*r[3]);const fontName=(l.font||'Arial').replace(/"/g,'');const fontStack=fontName==='Faruma'?'"Faruma (uploaded)", "Faruma", "Faruma Local", "Noto Sans Thaana", "Noto Sans Arabic", sans-serif':fontName==='Times New Roman'?'"Times New Roman", Times, "Liberation Serif", "Noto Sans Thaana", "Noto Sans Arabic", serif':'"'+fontName+'", "Noto Sans Thaana", "Noto Sans Arabic", sans-serif';const setFont=()=>ctx.font=(l.weight||'400')+' '+f+'px '+fontStack;setFont();ctx.textBaseline='top';ctx.textAlign=l.align||'left';ctx.direction=l.direction==='rtl'?'rtl':l.direction==='ltr'?'ltr':'inherit';ctx.fillStyle=l.color;let track=(Number(l.tracking)||0)*f,rtl=/[\u0780-\u07bf\u0600-\u06ff]/.test(l.text||'');if('letterSpacing' in ctx)ctx.letterSpacing=(rtl?0:track)+'px';
+ if(l.type==='text'){const r=g.regions[l.region]||g.regions.wrap;paintTextWithEffects(ctx,l,w,h,target=>drawTextGlyphs(target,l,r,w,h))}
+ ctx.restore();
+}
+function drawTextGlyphs(ctx,l,r,w,h){let f=Math.max(.2,(l.size||.05)*r[3]);const fontName=(l.font||'Arial').replace(/"/g,'');const fontStack=fontName==='Faruma'?'"Faruma (uploaded)", "Faruma", "Faruma Local", "Noto Sans Thaana", "Noto Sans Arabic", sans-serif':fontName==='Times New Roman'?'"Times New Roman", Times, "Liberation Serif", "Noto Sans Thaana", "Noto Sans Arabic", serif':'"'+fontName+'", "Noto Sans Thaana", "Noto Sans Arabic", sans-serif';const setFont=()=>ctx.font=(l.weight||'400')+' '+f+'px '+fontStack;setFont();ctx.textBaseline='top';ctx.textAlign=l.align||'left';ctx.direction=l.direction==='rtl'?'rtl':l.direction==='ltr'?'ltr':'inherit';ctx.fillStyle=l.color;let track=(Number(l.tracking)||0)*f,rtl=/[\u0780-\u07bf\u0600-\u06ff]/.test(l.text||'');if('letterSpacing' in ctx)ctx.letterSpacing=(rtl?0:track)+'px';
  if(l.role==='subject'){
  const title=(l.text||'').replace(/\s+/g,' ').trim();
  // No clipping rectangle or maxWidth compression for shaped subject text.
  // Real extent includes Faruma's marks even in an unusually shallow text box.
  const result=fitSubjectText(ctx,title,w,h,f,size=>{f=size;track=(Number(l.tracking)||0)*f;setFont();if('letterSpacing' in ctx)ctx.letterSpacing=(rtl?0:track)+'px'},l.align||'center');
- ctx.fillText(title,result.x,result.baseline);ctx.restore();return;
+ ctx.fillText(title,result.x,result.baseline);return;
  }
  const fallback=track!==0&&!rtl&&!('letterSpacing' in ctx),measure=t=>ctx.measureText(t).width+(fallback?Math.max(0,[...t].length-1)*track:0);
- let lines=[];for(let para of (l.text||'').split('\n')){let current='';for(let word of para.split(/\s+/)){let test=(current?current+' ':'')+word;if(current&&measure(test)>w){lines.push(current);current=word}else current=test}lines.push(current)}let pos=l.align==='center'?w/2:l.align==='right'?w:0;ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();lines.forEach((line,i)=>{let y=i*f*(Number(l.lineSpacing)||1.18);if(!fallback){ctx.fillText(line,pos,y,w);return}let len=measure(line),ratio=Math.min(1,w/Math.max(1,len)),x=l.align==='center'?pos-len*ratio/2:l.align==='right'?pos-len*ratio:pos;ctx.save();ctx.translate(x,y);ctx.scale(ratio,1);ctx.textAlign='left';let advance=0;for(const ch of [...line]){ctx.fillText(ch,advance,0);advance+=ctx.measureText(ch).width+track}ctx.restore()})}
- ctx.restore();
+ let lines=[];for(let para of (l.text||'').split('\n')){let current='';for(let word of para.split(/\s+/)){let test=(current?current+' ':'')+word;if(current&&measure(test)>w){lines.push(current);current=word}else current=test}lines.push(current)}let pos=l.align==='center'?w/2:l.align==='right'?w:0;ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();lines.forEach((line,i)=>{let y=i*f*(Number(l.lineSpacing)||1.18);if(!fallback){ctx.fillText(line,pos,y,w);return}let len=measure(line),ratio=Math.min(1,w/Math.max(1,len)),x=l.align==='center'?pos-len*ratio/2:l.align==='right'?pos-len*ratio:pos;ctx.save();ctx.translate(x,y);ctx.scale(ratio,1);ctx.textAlign='left';let advance=0;for(const ch of [...line]){ctx.fillText(ch,advance,0);advance+=ctx.measureText(ch).width+track}ctx.restore()})
 }
 function drawArtworkLayer(ctx,l,g,state=S){const plan=layerRenderPlan(state,l,g);withArtworkTransform(ctx,g,plan,()=>drawLayer(ctx,l,plan.geometry))}
 function drawDesign(ctx,g,state=S){ctx.save();ctx.beginPath();ctx.rect(0,0,g.totalW,g.totalH);ctx.clip();background(ctx,g,state);for(let l of state.layers)drawArtworkLayer(ctx,l,g,state);ctx.restore()}
@@ -325,6 +328,22 @@ function ls(label,key,vals,current){return '<div class="field"><label for="l-'+k
 function nice(n){return Number(n.toFixed(2))}
 function printDetails(g,p){let sheets=p.fit?(S.mode==='tag'?Math.ceil(S.tagCount/p.count):1):0;let appliedW=p.fit?(p.pw-p.cols*g.totalW-(p.cols-1)*p.gap)/2:0,appliedH=p.fit?(p.ph-p.rows*g.totalH-(p.rows-1)*p.gap)/2:0;
 return '<div class="print-spec"><div class="paper-orientation"><div class="paper-icon '+(p.orientation==='Landscape'?'wide':'tall')+'"></div><div><b>'+esc(p.name)+' · '+esc(p.orientation||'Custom')+'</b><small>'+p.pw+' mm wide × '+p.ph+' mm high</small></div></div><dl><dt>Print scale</dt><dd>100% / Actual size</dd><dt>Print sides</dt><dd>Single-sided</dd><dt>Sheets</dt><dd>'+(p.fit?sheets:'Does not fit')+'</dd><dt>Artwork incl. bleed</dt><dd>'+g.totalW+' × '+g.totalH+' mm</dd><dt>Trim dimensions</dt><dd>'+g.cutW+' × '+g.cutH+' mm</dd>'+(S.mode==='cover'?'<dt>Book closed</dt><dd>'+g.w+' × '+g.h+' mm</dd><dt>Spine thickness</dt><dd>'+g.sp+' mm</dd><dt>Fold each edge</dt><dd>'+g.f+' mm</dd>':'<dt>Labels per sheet</dt><dd>'+p.count+'</dd>')+'<dt>Trim bleed</dt><dd>'+g.b+' mm per edge</dd>'+(p.fit?'<dt>Paper clearance (left/right)</dt><dd>'+nice(appliedW)+' mm each</dd><dt>Paper clearance (top/bottom)</dt><dd>'+nice(appliedH)+' mm each</dd>':'')+'</dl><p class="hint">Select the paper size and orientation shown above in your printer dialog. Disable Fit to page and double-sided printing. Measure the printed trim dimensions before cutting.</p></div>'}
+function effectRange(key,label,value,min,max,step,unit){
+ const id='effect-'+key;
+ return '<div class="effect-range"><div class="effect-label"><label for="'+id+'">'+label+'</label><output for="'+id+'">'+nice(value)+unit+'</output></div><input id="'+id+'" type="range" data-live-effect="'+key+'" data-unit="'+esc(unit)+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></div>';
+}
+function textEffectsPanel(l){
+ const e=textEffectSettings(l),textureName=TEXTURES.find(t=>t[0]===e.textureType)[1],summary=[e.shadowEnabled?'Shadow':'',e.textureType!=='none'?textureName:''].filter(Boolean).join(' · ')||'None';
+ const shadow='<label class="effect-toggle"><span><strong>Drop shadow</strong><small>Add depth behind the letters</small></span><input id="effect-shadowEnabled" type="checkbox" data-effect="shadowEnabled" '+(e.shadowEnabled?'checked':'')+'></label>'+
+ (e.shadowEnabled?'<div class="effect-controls"><div class="field effect-color"><label for="effect-shadowColor">Shadow color</label><input id="effect-shadowColor" type="color" data-live-effect="shadowColor" value="'+esc(e.shadowColor)+'"></div>'+
+ effectRange('shadowOpacity','Opacity',e.shadowOpacity,0,100,1,'%')+
+ effectRange('shadowBlur','Blur',e.shadowBlur,0,6,.1,' mm')+
+ effectRange('shadowX','Horizontal offset',e.shadowX,-6,6,.1,' mm')+
+ effectRange('shadowY','Vertical offset',e.shadowY,-6,6,.1,' mm')+'</div>':'');
+ const texture='<div class="effect-texture"><label for="effect-textureType">Texture finish</label><select id="effect-textureType" data-effect="textureType">'+TEXTURES.map(([key,name])=>option(key,name,e.textureType)).join('')+'</select>'+
+ (e.textureType!=='none'?'<div class="effect-controls">'+effectRange('textureAmount','Intensity',e.textureAmount,0,100,1,'%')+effectRange('textureScale','Texture size',e.textureScale,30,250,5,'%')+'</div>':'')+'</div>';
+ return card('text-effects','Text effects',shadow+texture+(e.shadowEnabled||e.textureType!=='none'?'<button class="small-btn effect-reset" id="resetTextEffects">Reset effects</button>':''),true,summary);
+}
 function renderInspector(){
  const l=S.layers.find(x=>x.id===selected),g=geometry(S),p=paperPlan(S,g);$('clearSelection').hidden=!l;$('inspectorTitle').textContent=l?(l.type==='text'?'Edit text':l.type==='image'?'Edit image':'Edit shape'):'Print details';let html='';
  if(!l)html=printDetails(g,p)+'<h3>'+ (S.mode==='cover'?'How to wrap':'How to print labels')+'</h3><p class="hint">Print at Actual size / 100%. The reference shows the cuts and folds; print artwork has no lines through the cover or spine.</p><button class="block-button" id="viewGuide">View cut & fold reference <span>›</span></button>';
@@ -336,7 +355,7 @@ function renderInspector(){
  html='<div class="field"><label for="l-text">Text content</label><textarea class="inspector-text" id="l-text" data-l="text" dir="auto" rows="3">'+esc(l.text)+'</textarea></div>'+ls('Font','font',['Arial','Georgia','Verdana','Times New Roman','Courier New','Tahoma','Noto Sans Thaana','Noto Sans Arabic','Faruma',...S.fonts.map(f=>f.family)],l.font)+
  '<div class="field"><label for="textSizeRange">Text size (mm)</label><div class="font-size-control"><input type="range" id="textSizeRange" data-live-l="textSize" min=".5" max="'+Math.max(45,Math.ceil(size))+'" step=".5" value="'+size+'"><input id="l-textSize" aria-label="Font size in millimetres" data-l="textSize" type="number" min=".5" max="200" step=".5" value="'+size+'"></div></div>'+
  '<div class="row">'+ls('Weight','weight',[['300','Light'],['400','Regular'],['600','Semibold'],['700','Bold']],l.weight)+lf('Color','color',l.color,'color')+'</div><div class="swatch-row">'+['#ffffff','#171721','#202d45','#6c50c7','#b63237','#117c80','#ddb04a'].map((c,i)=>'<button data-layer-color="'+c+'" title="Text color '+c+'" aria-label="Text color '+c+'" class="'+(l.color===c?'active':'')+'" style="background:'+c+'"></button>').join('')+'</div>'+
- '<div class="align-row" role="group" aria-label="Text alignment">'+['left','center','right'].map(a=>'<button data-align="'+a+'" class="'+(l.align===a?'active':'')+'" aria-pressed="'+(l.align===a)+'">'+a[0].toUpperCase()+a.slice(1)+'</button>').join('')+'</div>'+placement+
+ '<div class="align-row" role="group" aria-label="Text alignment">'+['left','center','right'].map(a=>'<button data-align="'+a+'" class="'+(l.align===a?'active':'')+'" aria-pressed="'+(l.align===a)+'">'+a[0].toUpperCase()+a.slice(1)+'</button>').join('')+'</div>'+textEffectsPanel(l)+placement+
  card('typography','Advanced text',ls('Text direction','direction',[['auto','Auto'],['ltr','Left to right'],['rtl','Right to left']],l.direction)+'<div class="row">'+lf('Letter spacing (%)','tracking',Math.round((l.tracking||0)*100),'number','min="0" max="100" step="1"')+lf('Line spacing (%)','lineSpacing',Math.round((l.lineSpacing||1.18)*100),'number','min="80" max="250" step="5"')+'</div><button id="inspectorFont" class="block-button">Upload custom font <span>＋</span></button>',false)+'<button class="block-button" id="toggleSubjectField">'+(subjectFields(S).includes(l)?'Unlink subject field':'Use as subject field')+' <span>↗</span></button>';
  }
  if(l.type==='image')html='<div class="property-hero"><img src="'+esc(l.src)+'" alt=""><div><strong>'+esc(l.name||'Image')+'</strong><small>'+nice(box[2])+' × '+nice(box[3])+' mm</small></div></div><button class="action-card" id="replaceImage"><span class="action-icon">↻</span><span><strong>Replace image</strong><small>Keep its position and size</small></span></button><button class="block-button" id="removeBg">Remove background <span>✧</span></button><div class="field"><label for="tolerance">Removal strength</label><input id="tolerance" type="range" min="15" max="140" value="60"></div><p class="hint">Best for solid or uniform backgrounds.</p><div class="row">'+lf('Width (mm)','widthMm',nice(box[2]),'number','min=".5" max="3000" step=".5"')+lf('Height (mm)','heightMm',nice(box[3]),'number','min=".5" max="3000" step=".5"')+'</div><label class="aspect-check"><input id="imageRatio" data-l="aspect" type="checkbox" '+(l.aspect!==false?'checked':'')+'> Keep image proportions</label>'+placement+ls('Image fit','fit',[['contain','Fit entire image'],['cover','Fill frame']],l.fit)+'<button class="block-button" id="useAsBackground">Use as full-wrap background <span>›</span></button>';
@@ -354,6 +373,15 @@ function updateTextLayer(l,value){l.text=value;const role=PROFILE_FIELDS.find(f=
 document.addEventListener('input',e=>{
  const el=e.target;if(el.id==='customSubjects'){updateBatchCount();return}
  const l=el.dataset.quickText?S.layers.find(x=>x.id===el.dataset.quickText):S.layers.find(x=>x.id===selected);
+ if(el.dataset.liveEffect){
+  if(editable(l)&&l.type==='text'){
+   if(!el.dataset.editing){checkpoint();el.dataset.editing='1'}
+   setTextEffect(l,el.dataset.liveEffect,el.value);
+   const out=el.parentElement.querySelector('output');if(out)out.textContent=nice(Number(el.value))+(el.dataset.unit||'');
+   render();persist();
+  }
+  return;
+ }
  if((el.dataset.quickText||el.dataset.l==='text')&&editable(l)){
  if(!el.dataset.editing){checkpoint();el.dataset.editing='1'}updateTextLayer(l,el.value);render();persist();
  }else if(el.dataset.liveL==='textSize'&&editable(l)){
@@ -362,6 +390,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const el=e.target;if(el.name==='batchSubject'){updateBatchCount();return}
+ if(el.dataset.liveEffect){delete el.dataset.editing;return}
+ if(el.dataset.effect){const l=S.layers.find(x=>x.id===selected);if(editable(l)&&l.type==='text')mutate(()=>setTextEffect(l,el.dataset.effect,el.type==='checkbox'?el.checked:el.value));return}
  if(el.dataset.editing){delete el.dataset.editing;const l=el.dataset.quickText?S.layers.find(x=>x.id===el.dataset.quickText):S.layers.find(x=>x.id===selected);if(editable(l)&&l.role==='subject'&&l.text.trim()){applySubject(S,l.text.trim());if($('l-font'))$('l-font').value=l.font;if($('l-direction'))$('l-direction').value=l.direction}render();persist();return}
  if(el.dataset.quickText||el.dataset.liveL)return;
  if(el.dataset.s)mutate(()=>changeState(el.dataset.s,el.value));if(el.dataset.l){let l=S.layers.find(x=>x.id===selected);if(!editable(l))return;mutate(()=>{let k=el.dataset.l,v=el.value;if(k==='aspect')l.aspect=el.checked;else if(k==='widthMm'||k==='heightMm'){const r=geometry(S).regions[l.region]||geometry(S).regions.wrap;if(r[2]>0&&r[3]>0){const key=k==='widthMm'?'w':'h',oldSize=l[key],newSize=num(v,.5,3000)/(key==='w'?r[2]:r[3]);l[key]=newSize;if(l.type==='image'&&l.aspect!==false&&oldSize>0){const other=key==='w'?'h':'w';l[other]*=newSize/oldSize}}}else if(['x','y','w','h','opacity'].includes(k))l[k]=num(v,k==='w'||k==='h'?1:k==='opacity'?0:-200,k==='opacity'?100:200)/100;else if(k==='tracking'||k==='roughness'||k==='lineSpacing')l[k]=num(v,k==='lineSpacing'?80:0,k==='lineSpacing'?250:100)/100;else if(k==='rotation')l[k]=num(v,-3600,3600);else if(k==='textSize')l.size=num(v,.5,200)/((geometry(S).regions[l.region]||geometry(S).regions.wrap)[3]||1);else l[k]=v;if(k==='region'){delete l.artworkBinding;showLayer(l);zoom=1}})}});
@@ -371,7 +401,7 @@ function download(blob,name){let a=document.createElement('a'),url=URL.createObj
 const filename=()=>S.name.replace(/[^\p{L}\p{N}_-]+/gu,'-').replace(/^-|-$/g,'')||'covercraft';
 function getProjects(){try{return JSON.parse(localStorage.getItem('covercraft-projects')||'[]')}catch{return[]}}
 function saveProject(){let projects=getProjects(),idx=projects.findIndex(p=>p.name===S.name);if(idx>=0)projects[idx]=clone(S);else projects.push(clone(S));try{localStorage.setItem('covercraft-projects',JSON.stringify(projects));toast('Project saved')}catch{toast('Storage full. Download project instead.')}projectsDialog()}
-function projectsDialog(){modal('Projects','<button class="primary" id="saveProject">Save current project</button> <button class="secondary" id="importProject">Import</button><button class="block-button" style="margin-top:12px" id="saveJson">Download project file <span>↓</span></button><h3>Saved projects</h3>'+getProjects().map((p,i)=>'<div class="project-row"><div><strong>'+esc(p.name)+'</strong><p class="hint">'+esc(p.mode)+' · '+p.w+' × '+p.h+' mm</p></div><button class="secondary" data-open-project="'+i+'">Open</button><button class="danger" aria-label="Delete saved project" data-remove-project="'+i+'">×</button></div>').join('')+'<p class="hint">CoverCraft v3.1.0 · Your projects are stored on this device.</p>')}
+function projectsDialog(){modal('Projects','<button class="primary" id="saveProject">Save current project</button> <button class="secondary" id="importProject">Import</button><button class="block-button" style="margin-top:12px" id="saveJson">Download project file <span>↓</span></button><h3>Saved projects</h3>'+getProjects().map((p,i)=>'<div class="project-row"><div><strong>'+esc(p.name)+'</strong><p class="hint">'+esc(p.mode)+' · '+p.w+' × '+p.h+' mm</p></div><button class="secondary" data-open-project="'+i+'">Open</button><button class="danger" aria-label="Delete saved project" data-remove-project="'+i+'">×</button></div>').join('')+'<p class="hint">CoverCraft v3.2.0 · Your projects are stored on this device.</p>')}
 let exportBusy=false;
 function currentMarkMode(){return document.querySelector('input[name=printMarkMode]:checked')?.value==='clean'?'clean':'minimal'}
 function printMarkOptions(mode='minimal'){return '<section class="print-mark-options"><h3>Print marks</h3><label class="radio-option"><input type="radio" name="printMarkMode" value="minimal" '+(mode==='minimal'?'checked':'')+'><span><strong>Subtle edge marks</strong><small>Short light-gray trim and fold ticks in waste paper only. Never across the cover or spine.</small></span></label><label class="radio-option"><input type="radio" name="printMarkMode" value="clean" '+(mode==='clean'?'checked':'')+'><span><strong>No marks</strong><small>Artwork only. Use the reference or measurements to cut and fold.</small></span></label></section>';}
@@ -490,6 +520,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.
  case 'clearSelectionQuick':case 'clearSelection':selected=null;inspectorOpen=false;closeDrawer();refresh();break;case 'viewGuide':switchView('guide');break;
  case 'quickDuplicate':case 'duplicate':if(editable(l))mutate(()=>{let copy={...l,id:uid(),x:l.x+.04,y:l.y+.04};S.layers.push(copy);selected=copy.id});break;
  case 'quickDelete':case 'deleteLayer':if(editable(l))mutate(()=>{S.layers=S.layers.filter(x=>x.id!==l.id);selected=null;inspectorOpen=false;closeDrawer()});break;
+ case 'resetTextEffects':if(editable(l)&&l.type==='text')mutate(()=>resetTextEffects(l));break;
  case 'quickArrange':openTool('layers');break;case 'layerEditSelected':if(l)openInspector(false);break;
  case 'removeBg':removeBackground();break;
  case 'zoomIn':zoom=Math.min(3,zoom+.25);$('zoomLabel').textContent=Math.round(zoom*100)+'%';render();break;

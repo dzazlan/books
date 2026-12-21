@@ -101,3 +101,23 @@ dialog{width:min(570px,calc(100vw - 24px));max-height:calc(100dvh - 26px);paddin
 .fixed-background b{font-weight:650;color:#454052}
 .fixed-background small{margin-top:2px;font-size:11px}
 @media(max-width:420px){.selection-tools{gap:4px}.selection-tools .icon-button{min-width:34px;width:34px;padding:5px}.selection-tools .selection-edit{padding:6px 7px;font-size:12px}}
+
+
+/* Text effects: compact controls with physical-unit readouts. */
+.effect-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:5px 0}
+.effect-toggle strong,.effect-toggle small{display:block}
+.effect-toggle strong,.effect-texture>label{font-size:13px;font-weight:650;color:#2c2938}
+.effect-toggle small{margin-top:4px;font-size:11px;color:var(--muted)}
+.effect-toggle input{flex:none;width:20px;height:20px;accent-color:#7655cf}
+.effect-controls{display:flex;flex-direction:column;gap:12px;margin:9px 0 13px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f8f7fc}
+.effect-color{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}
+.effect-color input[type=color]{width:44px;height:32px;padding:2px}
+.effect-range{min-width:0}
+.effect-label{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin-bottom:4px}
+.effect-label label{font-size:12px;font-weight:600;color:#454052}
+.effect-label output{font-size:11px;font-variant-numeric:tabular-nums;color:#6b5b93;font-weight:650;white-space:nowrap}
+.effect-range input[type=range]{width:100%;height:26px;accent-color:#7655cf;cursor:pointer;margin:0}
+.effect-texture{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:10px}
+.effect-texture select{width:100%}
+.effect-texture .effect-controls{margin:0}
+.effect-reset{width:100%;margin-top:12px}
