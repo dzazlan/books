@@ -80,3 +80,10 @@ Print PDFs using Actual Size / 100% scaling. Verify physical measurements with a
 - Select any unlocked text element and open Text effects. Enable a drop shadow and adjust color, opacity, blur, and horizontal/vertical offset in millimetres.
 - Choose Paper grain, Watercolor, Distressed ink, or Metallic sheen, with independent intensity and texture size. The effects reuse the text's existing color and font.
 - Effects render with the full shaped text, including Dhivehi and Arabic titles, and are saved in projects and shared by preview, 3D, PNG, and subject-set PDF exports. Sliders preview changes immediately and support undo/redo. Use Reset effects to restore plain text.
+
+## v4.0.0 — creative studio
+- 17 original, editable book cover and name tag templates (12 new designs), with actual rendered previews, category/search filters, and locally saved favorites. Templates retain linked school/student/class/ID details and subject, while preserving the book's dimensions.
+- The book and label setup defaults to centimetres. Switch between cm and mm without rounding the stored print geometry; print details, canvas dimensions and object sizing follow the selection. Twenty nominal book formats and seven label presets are available, plus custom dimensions. Measure the real notebook if the format is unknown.
+- Photo frames: rectangle, rounded, ellipse and arch; upload directly to a frame or change an existing image. Fill/contain, zoom, horizontal/vertical crop focus, flip both axes, replace photo without losing placement, and reset crop.
+- Align elements to a panel or full wrap, including rotated bounds; drag with smart edge and center snapping and temporary magenta guides. Snapping is optional and Alt bypasses snapping on desktop.
+- New heading/body/label text style buttons, italic and underline; keep subject fonts and direction. Replace a chosen color across matching unlocked shapes and text. Existing shadows/textures, print marks, 3D preview and Arabic/Thaana exports are retained.

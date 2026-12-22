@@ -75,6 +75,6 @@ assert(app.includes('data-live-effect='));
 assert(app.includes('textEffectsPanel(l)+placement'));
 assert(app.includes('if(el.dataset.liveEffect)'));
 assert(app.includes("case 'resetTextEffects'"));
-assert(index.indexOf('text-effects.js?v=3.2.0')<index.indexOf('app.js?v=3.2.0'));
-assert(sw.includes('text-effects.js?v=3.2.0'));
+assert(index.indexOf('text-effects.js?v=4.0.0')<index.indexOf('app.js?v=4.0.0'));
+assert(sw.includes('text-effects.js?v=4.0.0'));
 console.log('Text effects: legacy rendering, deterministic textures, grouped glyphs, shadow scaling, controls, and RTL subject variants passed.');

@@ -1,5 +1,5 @@
 (function(root){
- const sizes={A6:[105,148],A5:[148,210],"F5 (Campap)":[160,210],"150 × 210 notebook":[150,210],"165 × 210 exercise book":[165,210],B5:[176,250],A4:[210,297],B6:[125,176],Letter:[216,279],Legal:[216,356],A3:[297,420]};
+ const sizes={A7:[74,105],B7:[88,125],A6:[105,148],A5:[148,210],"F5 (Campap)":[160,210],"150 × 210 notebook":[150,210],"165 × 210 exercise book":[165,210],"170 × 220 notebook":[170,220],"180 × 240 notebook":[180,240],"200 × 250 notebook":[200,250],"210 × 280 notebook":[210,280],"150 × 150 square":[150,150],"240 × 170 landscape":[240,170],B4:[250,353],B5:[176,250],A4:[210,297],B6:[125,176],Letter:[216,279],Legal:[216,356],A3:[297,420]};
  const papers={A5:[148,210],A4:[210,297],Letter:[216,279],Legal:[216,356],A3:[297,420],A2:[420,594],A1:[594,841],A0:[841,1189]};
  const num=(v,min,max)=>Math.max(min,Math.min(max,Number(v)||0));
  function geometry(s){const w=num(s.w,10,1000),h=num(s.h,10,1000),sp=num(s.spine,0,100),f=num(s.fold,0,100),b=num(s.bleed,0,20);
